@@ -32,7 +32,6 @@
     box-shadow:0 0 10px var(--green); animation:pulse 2s ease-in-out infinite;
   }
   .brand-dot.off { background:var(--red); box-shadow:0 0 10px var(--red); animation:none; }
-  .brand-dot.tg { background:var(--gold); box-shadow:0 0 10px var(--gold); animation:none; }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
   .brand-name {
     font-size:15px; font-weight:700; letter-spacing:0.02em;
@@ -148,29 +147,25 @@
   .btn:disabled { opacity:0.4; cursor:default; }
   .btn-ghost { background:var(--panel); border-color:var(--border); color:var(--dim); }
 
-  .settings-card {
-    background:var(--panel); border:1px solid var(--border);
-    border-radius:18px; margin-bottom:12px; overflow:hidden;
+  .tg-card {
+    background:var(--panel); border:1px solid var(--gold);
+    border-radius:18px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 0 0 1px rgba(255,204,0,0.1), 0 0 24px rgba(255,204,0,0.08);
   }
-  .settings-toggle {
-    display:flex; align-items:center; justify-content:space-between;
-    padding:14px 18px; cursor:pointer; user-select:none;
-  }
-  .settings-toggle-title { font-size:11px; color:var(--dim); letter-spacing:0.15em; text-transform:uppercase; }
-  .settings-toggle-hint { font-size:11px; color:var(--dim); }
-  .settings-toggle-hint.on { color:var(--gold); }
-  .settings-body { padding:0 18px 18px; display:none; }
-  .settings-body.open { display:block; }
+  .tg-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .tg-title { font-size:12px; color:var(--gold); letter-spacing:0.1em; text-transform:uppercase; font-weight:700; }
+  .tg-status { font-size:10px; color:var(--dim); }
+  .tg-status.on { color:var(--green); }
   .field { margin-bottom:12px; }
-  .field label { display:block; font-size:10px; color:var(--dim); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:4px; }
+  .field label { display:block; font-size:10px; color:var(--dim); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:5px; }
   .field input {
     width:100%; background:#0a0a12; border:1px solid var(--border);
-    border-radius:8px; padding:9px 11px; color:var(--text);
-    font:inherit; font-size:12px; outline:none;
+    border-radius:8px; padding:10px 12px; color:var(--text);
+    font:inherit; font-size:13px; outline:none;
   }
-  .field input:focus { border-color:var(--gold); }
-  .field-hint { font-size:10px; color:var(--dim2); margin-top:4px; line-height:1.5; }
-  .field-hint code { color:var(--gold); font-size:10px; }
+  .field input:focus { border-color:var(--gold); box-shadow:0 0 0 2px rgba(255,204,0,0.15); }
+  .field-hint { font-size:10px; color:var(--dim2); margin-top:5px; line-height:1.6; }
+  .field-hint code { color:var(--gold); font-size:10px; background:rgba(255,204,0,0.08); padding:1px 4px; border-radius:3px; }
   .row { display:flex; gap:8px; margin-top:8px; }
   .row .btn { flex:1; }
 
@@ -274,27 +269,26 @@
   <button class="btn btn-ghost" id="exportBtn">CSV</button>
 </div>
 
-<div class="settings-card">
-  <div class="settings-toggle" id="settingsToggle">
-    <div class="settings-toggle-title">⚙ Telegram alerts</div>
-    <div class="settings-toggle-hint" id="tgHint">not configured</div>
+<!-- TELEGRAM — always visible, gold-highlighted -->
+<div class="tg-card">
+  <div class="tg-header">
+    <div class="tg-title">⚙ Telegram alerts</div>
+    <div class="tg-status" id="tgStatus">not configured</div>
   </div>
-  <div class="settings-body" id="settingsBody">
-    <div class="field">
-      <label>Bot token (from @BotFather)</label>
-      <input type="text" id="tgToken" placeholder="123456:ABC-DEF…" autocomplete="off">
-      <div class="field-hint">Telegram → message <code>@BotFather</code> → <code>/newbot</code> → copy token.</div>
-    </div>
-    <div class="field">
-      <label>Chat ID</label>
-      <input type="text" id="tgChatId" placeholder="123456789" autocomplete="off">
-      <div class="field-hint">Message your bot once, then open <code>api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code> → copy <code>chat.id</code>.</div>
-    </div>
-    <div class="row">
-      <button class="btn" id="tgSave">Save & enable</button>
-      <button class="btn btn-ghost" id="tgTest">Send test</button>
-      <button class="btn btn-ghost" id="tgOff">Disable</button>
-    </div>
+  <div class="field">
+    <label>Bot token (from @BotFather)</label>
+    <input type="text" id="tgToken" placeholder="123456789:ABC-DEF1234…" autocomplete="off" spellcheck="false">
+    <div class="field-hint">Telegram → search <code>@BotFather</code> → send <code>/newbot</code> → follow prompts → copy the token it gives you → paste here.</div>
+  </div>
+  <div class="field">
+    <label>Chat ID</label>
+    <input type="text" id="tgChatId" placeholder="123456789" autocomplete="off" spellcheck="false">
+    <div class="field-hint">Send any message to your new bot. Then open in browser: <code>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code> → find <code>"chat":{"id":</code> → copy the number → paste here.</div>
+  </div>
+  <div class="row">
+    <button class="btn" id="tgSave">Save &amp; enable</button>
+    <button class="btn btn-ghost" id="tgTest">Send test</button>
+    <button class="btn btn-ghost" id="tgOff">Disable</button>
   </div>
 </div>
 
@@ -314,7 +308,6 @@
 </div>
 
 <script>
-/* ============ CONFIG ============ */
 const WS_AGG = 'wss://stream.binance.com:9443/ws/btcusdt@aggTrade';
 const WS_DEPTH = 'wss://stream.binance.com:9443/ws/btcusdt@depth20@100ms';
 const WS_LIQ = 'wss://fstream.binance.com/market/ws/btcusdt@forceOrder';
@@ -332,7 +325,6 @@ const LAYER_LABELS = {
   technical:'Technical', sentiment:'Sentiment', orderbook:'Order Book', liquidation:'Liquidations'
 };
 
-/* ============ STATE ============ */
 const S = {
   price:0, prevPrice:0, priceHistory:[],
   trades:[], windowMs:60000,
@@ -363,7 +355,7 @@ function log(msg, cls) {
 }
 
 /* ============ TELEGRAM ============ */
-const TG_KEY = 'btc-signal-tg-v2';
+const TG_KEY = 'btc-signal-tg-v3';
 const TG = { token:'', chatId:'', enabled:false };
 
 function loadTG() {
@@ -374,40 +366,44 @@ function loadTG() {
     TG.enabled = !!d.enabled;
     $('tgToken').value = TG.token;
     $('tgChatId').value = TG.chatId;
-    updateTGHint();
+    updateTGStatus();
   } catch(_) {}
 }
 function saveTG() {
   localStorage.setItem(TG_KEY, JSON.stringify(TG));
-  updateTGHint();
+  updateTGStatus();
 }
-function updateTGHint() {
-  const h = $('tgHint');
+function updateTGStatus() {
+  const el = $('tgStatus');
   if (TG.enabled && TG.token && TG.chatId) {
-    h.textContent = '✓ armed';
-    h.className = 'settings-toggle-hint on';
+    el.textContent = '✓ armed';
+    el.className = 'tg-status on';
+  } else if (TG.token && TG.chatId) {
+    el.textContent = 'ready (tap Save)';
+    el.className = 'tg-status';
   } else {
-    h.textContent = 'not configured';
-    h.className = 'settings-toggle-hint';
+    el.textContent = 'not configured';
+    el.className = 'tg-status';
   }
 }
 async function sendTelegram(text) {
-  if (!TG.enabled || !TG.token || !TG.chatId) return;
+  if (!TG.token || !TG.chatId) return false;
   const url = `https://api.telegram.org/bot${TG.token}/sendMessage`;
   const body = new URLSearchParams({
     chat_id: TG.chatId, text, parse_mode: 'HTML', disable_web_page_preview: 'true'
   });
   try {
     await fetch(url, { method:'POST', mode:'no-cors', body });
-    log('telegram sent', 'l-ok');
+    return true;
   } catch(e) {
     log('telegram fail: ' + e.message, 'l-err');
+    return false;
   }
 }
 
 /* ============ PERFORMANCE TRACKER ============ */
-const SH_KEY = 'btc-signal-history-v2';
-const PT_KEY = 'btc-price-timeline-v2';
+const SH_KEY = 'btc-signal-history-v3';
+const PT_KEY = 'btc-price-timeline-v3';
 let signalHistory = [];
 let priceTimeline = [];
 
@@ -463,7 +459,7 @@ function checkOutcomes() {
   if (changed) { saveHistory(); renderStats(); renderHistory(); }
 }
 
-/* ============ WEBSOCKET: TRADES ============ */
+/* ============ AGG TRADE ============ */
 function onTrade(msg) {
   const p = parseFloat(msg.p), q = parseFloat(msg.q);
   if (!isFinite(p) || !isFinite(q)) return;
@@ -472,12 +468,10 @@ function onTrade(msg) {
   S.priceHistory.push(p);
   if (S.priceHistory.length > 120) S.priceHistory.shift();
   addPricePoint(p);
-
   const side = msg.m ? 'sell' : 'buy';
   S.trades.push({ t:Date.now(), side, notional:p*q });
   const cutoff = Date.now() - S.windowMs;
   while (S.trades.length && S.trades[0].t < cutoff) S.trades.shift();
-
   computeOrderflow();
   computeConvergence();
   render();
@@ -492,7 +486,7 @@ function computeOrderflow() {
   S.evidence.orderflow = { buyRatio:+ratio.toFixed(3) };
 }
 
-/* ============ WEBSOCKET: DEPTH ============ */
+/* ============ DEPTH ============ */
 function onDepth(msg) {
   if (!msg.bids || !msg.asks) return;
   S.book = { bids: msg.bids, asks: msg.asks };
@@ -523,7 +517,7 @@ function computeOrderbook() {
   S.evidence.orderbook = { bid:Math.round(bidNot), ask:Math.round(askNot) };
 }
 
-/* ============ WEBSOCKET: LIQUIDATIONS ============ */
+/* ============ LIQUIDATIONS ============ */
 function onLiquidation(msg) {
   if (!msg.o) return;
   const o = msg.o;
@@ -531,17 +525,14 @@ function onLiquidation(msg) {
   const q = parseFloat(o.q);
   if (!isFinite(p) || !isFinite(q)) return;
   const notional = p * q;
-  const side = o.S; // SELL = long liq (bearish); BUY = short liq (bullish)
+  const side = o.S;
   S.liquidations.push({ t:Date.now(), side, notional });
   const cutoff = Date.now() - 60000;
   while (S.liquidations.length && S.liquidations[0].t < cutoff) S.liquidations.shift();
   computeLiquidation();
-
-  // Recent display list
   S.recentLiqs.unshift({ t:Date.now(), side, notional, price:p });
   if (S.recentLiqs.length > 8) S.recentLiqs.pop();
   renderLiqs();
-
   computeConvergence();
   render();
 }
@@ -697,7 +688,6 @@ function computeConvergence() {
     S.direction = null;
   }
 }
-
 function fireSignal() {
   const now = Date.now();
   if (now - S.lastAlertTs < S.cooldownMs) return;
@@ -715,19 +705,17 @@ function fireSignal() {
     return l;
   });
   const evText = parts.join(' · ');
-
   log(`SIGNAL ${S.direction} conv=${S.convergence.toFixed(2)} [${S.layersAgreeing.join(', ')}]`,
       S.direction==='LONG' ? 'l-pos' : 'l-neg');
   log(`  ${evText}`, 'l-hdr');
-
   showBanner(S.direction, S.convergence, evText);
   ringBell();
 
-  // Telegram
-  const priceTxt = S.price.toLocaleString(undefined, { minimumFractionDigits: 2 });
-  const msg = `<b>BTC ${S.direction}</b> @ $${priceTxt}\nConv: ${(S.convergence>=0?'+':'') + S.convergence.toFixed(2)}\nLayers: ${S.layersAgreeing.join(', ')}\n${escHtml(evText)}`;
-  sendTelegram(msg);
-
+  if (TG.enabled && TG.token && TG.chatId) {
+    const priceTxt = S.price.toLocaleString(undefined, { minimumFractionDigits:2 });
+    const msg = `<b>BTC ${S.direction}</b> @ $${priceTxt}\nConv: ${(S.convergence>=0?'+':'') + S.convergence.toFixed(2)}\nLayers: ${S.layersAgreeing.join(', ')}\n${escHtml(evText)}`;
+    sendTelegram(msg);
+  }
   recordSignal(S.direction, S.convergence, S.layersAgreeing, evText);
   renderHistory();
 }
@@ -770,7 +758,6 @@ function render() {
   $('price').textContent = S.price
     ? '$' + S.price.toLocaleString(undefined, { minimumFractionDigits:2, maximumFractionDigits:2 })
     : '—';
-
   const ch = $('change');
   if (S.prevPrice && S.price) {
     const diff = S.price - S.prevPrice;
@@ -828,10 +815,8 @@ function render() {
     `;
     layersEl.appendChild(row);
   }
-
   $('brandDot').className = 'brand-dot' + (S.connected ? '' : ' off');
 }
-
 function renderSpark() {
   const svg = $('spark');
   if (S.priceHistory.length < 2) { svg.innerHTML = ''; return; }
@@ -853,7 +838,6 @@ function renderSpark() {
     <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>
   `;
 }
-
 function renderLiqs() {
   const el = $('liqList');
   if (!S.recentLiqs.length) { el.innerHTML = '<div class="liq-empty">waiting…</div>'; return; }
@@ -866,7 +850,6 @@ function renderLiqs() {
     return `<div class="liq-item"><span class="${cls}">${label}</span><span>${amt} @ ${l.price.toFixed(0)}</span><span style="color:#4a4a5c">${t}</span></div>`;
   }).join('');
 }
-
 function renderStats() {
   let w5=0, t5=0, w15=0, t15=0;
   for (const s of signalHistory) {
@@ -877,7 +860,6 @@ function renderStats() {
   $('win15m').textContent = t15 ? Math.round(w15/t15*100) + '%' : '—';
   $('sigCount').textContent = signalHistory.length;
 }
-
 function renderHistory() {
   const el = $('history');
   if (!signalHistory.length) { el.innerHTML = '<div class="liq-empty">no signals yet</div>'; return; }
@@ -903,7 +885,6 @@ function renderHistory() {
     <tbody>${rows}</tbody>
   </table>`;
 }
-
 function exportCSV() {
   const rows = [['time','dir','conv','entry','5m_pct','5m_win','15m_pct','15m_win','60m_pct','60m_win']];
   for (const s of signalHistory) {
@@ -976,9 +957,6 @@ $('testBell').addEventListener('click', () => {
 });
 $('exportBtn').addEventListener('click', exportCSV);
 
-$('settingsToggle').addEventListener('click', () => {
-  $('settingsBody').classList.toggle('open');
-});
 $('tgSave').addEventListener('click', () => {
   TG.token = $('tgToken').value.trim();
   TG.chatId = $('tgChatId').value.trim();
@@ -987,11 +965,11 @@ $('tgSave').addEventListener('click', () => {
   log(TG.enabled ? 'telegram armed' : 'telegram: missing token or chat id', TG.enabled ? 'l-ok' : 'l-err');
 });
 $('tgTest').addEventListener('click', async () => {
+  TG.token = $('tgToken').value.trim();
+  TG.chatId = $('tgChatId').value.trim();
   if (!TG.token || !TG.chatId) { log('set token + chat id first', 'l-err'); return; }
-  const was = TG.enabled;
-  TG.enabled = true;
-  await sendTelegram('<b>Test</b> from BTC Signal Engine ✓');
-  TG.enabled = was;
+  const ok = await sendTelegram('<b>Test</b> from BTC Signal Engine ✓');
+  log(ok ? 'test sent — check Telegram' : 'send failed', ok ? 'l-ok' : 'l-err');
 });
 $('tgOff').addEventListener('click', () => {
   TG.enabled = false;
