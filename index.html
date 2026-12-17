@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07070c">
-<title>BTC Monster Engine</title>
+<title>BTC Monster Engine + Look-Ahead Lab</title>
 <style>
   :root {
     color-scheme: dark;
@@ -12,7 +12,7 @@
     --text:#e8e8f0; --dim:#6a6a80; --dim2:#4a4a5c;
     --green:#00e676; --green-dim:#00a854;
     --red:#ff3b5c; --red-dim:#b32340;
-    --gold:#ffcc00; --blue:#6c7bff;
+    --gold:#ffcc00; --blue:#6c7bff; --purple:#b366ff;
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { margin:0; padding:0; }
@@ -35,18 +35,14 @@
                 background:linear-gradient(90deg,#fff,#8b93ff);
                 -webkit-background-clip:text; -webkit-text-fill-color:transparent; white-space:nowrap; }
   .syms { display:flex; gap:4px; }
-  .sym {
-    background:var(--panel); border:1px solid var(--border); color:var(--dim);
-    border-radius:8px; padding:5px 9px; font:inherit; font-size:10px; font-weight:700;
-    cursor:pointer; letter-spacing:0.05em; transition:all .15s;
-  }
+  .sym { background:var(--panel); border:1px solid var(--border); color:var(--dim);
+         border-radius:8px; padding:5px 9px; font:inherit; font-size:10px; font-weight:700;
+         cursor:pointer; letter-spacing:0.05em; transition:all .15s; }
   .sym.on { background:linear-gradient(135deg,#1f1f3a,#15152a); color:var(--blue); border-color:#3a3a6a; }
 
-  .hero {
-    background:linear-gradient(135deg,var(--panel),var(--panel2));
-    border:1px solid var(--border); border-radius:18px; padding:16px 16px 10px;
-    margin-bottom:12px; position:relative; overflow:hidden;
-  }
+  .hero { background:linear-gradient(135deg,var(--panel),var(--panel2));
+          border:1px solid var(--border); border-radius:18px; padding:16px 16px 10px;
+          margin-bottom:12px; position:relative; overflow:hidden; }
   .hero-label { font-size:9px; color:var(--dim); letter-spacing:0.15em; text-transform:uppercase; }
   .hero-price { font-size:34px; font-weight:800; letter-spacing:-0.02em;
                 margin:4px 0 2px; font-variant-numeric:tabular-nums; line-height:1; }
@@ -55,11 +51,9 @@
   .hero-change.down { color:var(--red); }
   #chart { width:100%; height:170px; margin-top:10px; display:block; }
 
-  .gauge-wrap {
-    background:var(--panel); border:1px solid var(--border);
-    border-radius:18px; padding:16px; margin-bottom:12px;
-    display:flex; align-items:center; gap:16px;
-  }
+  .gauge-wrap { background:var(--panel); border:1px solid var(--border);
+                border-radius:18px; padding:16px; margin-bottom:12px;
+                display:flex; align-items:center; gap:16px; }
   .gauge-svg { flex-shrink:0; }
   .gauge-info { flex:1; min-width:0; }
   .gauge-label { font-size:9px; color:var(--dim); letter-spacing:0.15em; text-transform:uppercase; }
@@ -73,11 +67,9 @@
                      box-shadow:0 0 14px rgba(255,59,92,0.25); }
   .agree { font-size:10px; color:var(--dim); margin-top:6px; }
 
-  .banner {
-    display:none; background:linear-gradient(135deg,rgba(0,230,118,0.12),rgba(0,230,118,0.03));
-    border:1px solid var(--green-dim); border-radius:18px; padding:14px 16px; margin-bottom:12px;
-    animation:bannerIn .5s cubic-bezier(0.34,1.56,0.64,1);
-  }
+  .banner { display:none; background:linear-gradient(135deg,rgba(0,230,118,0.12),rgba(0,230,118,0.03));
+            border:1px solid var(--green-dim); border-radius:18px; padding:14px 16px; margin-bottom:12px;
+            animation:bannerIn .5s cubic-bezier(0.34,1.56,0.64,1); }
   .banner.show { display:block; }
   .banner.short { background:linear-gradient(135deg,rgba(255,59,92,0.12),rgba(255,59,92,0.03)); border-color:var(--red-dim); }
   @keyframes bannerIn { 0%{transform:scale(0.9) translateY(-10px); opacity:0} 100%{transform:scale(1) translateY(0); opacity:1} }
@@ -90,6 +82,25 @@
 
   .card { background:var(--panel); border:1px solid var(--border); border-radius:18px; padding:14px 16px; margin-bottom:12px; }
   .section-label { font-size:9px; color:var(--dim); letter-spacing:0.15em; text-transform:uppercase; margin-bottom:10px; }
+
+  .cheat-card {
+    background:linear-gradient(135deg, rgba(179,102,255,0.12), rgba(16,16,24,0.95));
+    border:1px solid var(--purple);
+    box-shadow:0 0 24px rgba(179,102,255,0.12);
+  }
+  .cheat-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .cheat-title { font-size:11px; font-weight:800; color:var(--purple); letter-spacing:0.1em; text-transform:uppercase; }
+  .cheat-tag { font-size:9px; color:#ff9; background:rgba(255,204,0,0.12); padding:2px 6px; border-radius:4px; border:1px solid rgba(255,204,0,0.3); }
+  .cheat-warn { font-size:10px; color:var(--dim); line-height:1.5; margin-bottom:12px; }
+  .cheat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; }
+  .cheat-stat { background:#0a0a12; border:1px solid #2a1f3a; border-radius:10px; padding:8px 10px; text-align:center; }
+  .cheat-label { font-size:8px; color:var(--dim); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:3px; }
+  .cheat-val { font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--purple); }
+  .cheat-list { max-height:140px; overflow:auto; font-size:10px; color:var(--dim); margin-top:8px; }
+  .cheat-row { display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid #1a1526; }
+  .cheat-row:last-child { border-bottom:none; }
+  .cheat-win { color:var(--green); font-weight:700; }
+  .cheat-flat { color:var(--red); font-weight:700; }
 
   .layer-row { display:flex; align-items:center; gap:9px; padding:5px 0; }
   .layer-name { font-size:10px; color:var(--dim); width:84px; flex-shrink:0; text-transform:uppercase; letter-spacing:0.04em; }
@@ -123,6 +134,7 @@
   .btn:active { transform:scale(0.97); }
   .btn:disabled { opacity:0.4; cursor:default; }
   .btn-ghost { background:var(--panel); border-color:var(--border); color:var(--dim); }
+  .btn-purple { background:linear-gradient(135deg,#2e1a4a,#1a0f2a); border-color:var(--purple); color:#e0b3ff; }
 
   .tg-card { background:var(--panel); border:1px solid var(--gold); border-radius:18px; padding:14px 16px; margin-bottom:12px;
              box-shadow:0 0 0 1px rgba(255,204,0,0.1), 0 0 24px rgba(255,204,0,0.08); }
@@ -135,8 +147,6 @@
   .field input { width:100%; background:#0a0a12; border:1px solid var(--border); border-radius:8px;
                  padding:9px 11px; color:var(--text); font:inherit; font-size:12px; outline:none; }
   .field input:focus { border-color:var(--gold); box-shadow:0 0 0 2px rgba(255,204,0,0.15); }
-  .field-hint { font-size:9px; color:var(--dim2); margin-top:4px; line-height:1.5; }
-  .field-hint code { color:var(--gold); font-size:9px; background:rgba(255,204,0,0.08); padding:1px 4px; border-radius:3px; }
   .row { display:flex; gap:8px; margin-top:8px; }
   .row .btn { flex:1; padding:9px 8px; font-size:10px; }
 
@@ -193,23 +203,47 @@
           font-size="16" font-weight="800" fill="#8b93ff">0.00</text>
   </svg>
   <div class="gauge-info">
-    <div class="gauge-label">Convergence</div>
+    <div class="gauge-label">Real-time convergence</div>
     <div class="gauge-value" id="convVal">0.00</div>
     <div class="gauge-dir" id="dirBadge">NEUTRAL</div>
     <div class="agree" id="agree">0 / 8 layers</div>
   </div>
 </div>
 
+<!-- ============ LOOK-AHEAD CHEAT EXPERIMENT ============ -->
+<div class="card cheat-card">
+  <div class="cheat-head">
+    <div class="cheat-title">🔮 Look-Ahead Cheat Experiment</div>
+    <div class="cheat-tag">HINDSIGHT · NOT TRADEABLE</div>
+  </div>
+  <div class="cheat-warn">
+    Exact Colab cheat block: decides at bar <b>i</b> using <b>close[i+3]</b> (15 minutes in the future).
+    This is circular — the signal <i>is</i> the future outcome. It will show ~90–99% win rate like the
+    92.82% you got. Flat bars count as non-wins (hence not 100%). <b>Zero predictive value.</b>
+  </div>
+  <div class="cheat-grid">
+    <div class="cheat-stat"><div class="cheat-label">Trades</div><div class="cheat-val" id="cN">—</div></div>
+    <div class="cheat-stat"><div class="cheat-label">Win Rate</div><div class="cheat-val" id="cWR">—</div></div>
+    <div class="cheat-stat"><div class="cheat-label">Avg %</div><div class="cheat-val" id="cAvg">—</div></div>
+    <div class="cheat-stat"><div class="cheat-label">Total %</div><div class="cheat-val" id="cTot">—</div></div>
+  </div>
+  <div class="row">
+    <button class="btn btn-purple" id="cheatRun">Run on 1000 live bars</button>
+    <button class="btn btn-ghost" id="cheatClear">Clear</button>
+  </div>
+  <div class="cheat-list" id="cheatList"><div class="empty">tap Run to compute look-ahead on live 5m bars…</div></div>
+</div>
+
 <div class="banner" id="banner">
   <div class="banner-head">
-    <div class="banner-title">Signal fired</div>
+    <div class="banner-title">Real signal fired</div>
     <div class="banner-dir" id="bannerDir">LONG</div>
   </div>
   <div class="banner-ev" id="bannerEv"></div>
 </div>
 
 <div class="card">
-  <div class="section-label">Layer breakdown</div>
+  <div class="section-label">Layer breakdown (real-time)</div>
   <div id="layers"></div>
 </div>
 
@@ -273,14 +307,13 @@
 </div>
 
 <div class="card">
-  <div class="section-label">Signal history · equity curve</div>
+  <div class="section-label">Real signal history · equity curve</div>
   <canvas id="equity"></canvas>
   <div id="history"><div class="empty">no signals yet</div></div>
 </div>
 
 <script>
 /* ============ CONFIG ============ */
-const SYMBOLS = ['BTCUSDT','ETHUSDT','SOLUSDT'];
 const WS_AGG_BASE = 'wss://stream.binance.com:9443/ws/';
 const WS_DEPTH_BASE = 'wss://stream.binance.com:9443/ws/';
 const WS_LIQ = 'wss://fstream.binance.com/market/ws/!forceOrder@arr';
@@ -311,30 +344,25 @@ const S = {
   trades:[], windowMs:60000,
   klines:[], funding:null, oi:null, oiPrev:null, fng:null,
   book:{ bids:[], asks:[] },
-  liquidations:[],
-  recentLiqs:[],
-  largeTrades:[],   // whale proxy: trades > $50k
+  liquidations:[], recentLiqs:[], largeTrades:[],
   scores:{ orderflow:0, flow:0, orderbook:0, liquidation:0, derivatives:0, technical:0, momentum:0, sentiment:0 },
   evidence:{},
   convergence:0, direction:null, layersAgreeing:[],
   atr:0, regime:'—',
   threshold:0.60, minLayers:4, cooldownMs:90000,
   lastAlertTs:0, lastPos:null,
-  bellEnabled:false, audioCtx:null,
-  notifGranted:false,
-  connected:false,
-  wsAgg:null, wsDepth:null, wsLiq:null,
-  chartDirty:true,
-  equityDirty:true,
+  bellEnabled:false, audioCtx:null, notifGranted:false,
+  connected:false, wsAgg:null, wsDepth:null, wsLiq:null,
+  chartDirty:true, equityDirty:true,
 };
 
 /* ============ STORAGE ============ */
-const TG_KEY = 'monster-tg-v4';
-const SH_KEY = 'monster-history-v4';
-const PT_KEY = 'monster-timeline-v4';
+const TG_KEY = 'monster-tg-v5';
+const SH_KEY = 'monster-history-v5';
+const PT_KEY = 'monster-timeline-v5';
 const TG = { token:'', chatId:'', enabled:false };
 let signalHistory = [];
-let priceTimeline = [];  // { t, p, sym }
+let priceTimeline = [];
 
 function loadTG() {
   try {
@@ -407,6 +435,69 @@ function notify(title, body) {
   try { new Notification(title, { body, icon:'' }); } catch(_) {}
 }
 
+/* ============ LOOK-AHEAD CHEAT EXPERIMENT (the Colab block) ============ */
+async function runCheatBacktest() {
+  const listEl = $('cheatList');
+  listEl.innerHTML = '<div class="empty">fetching 1000 live 5m bars…</div>';
+  try {
+    const r = await fetch(`https://api.binance.com/api/v3/klines?symbol=${S.sym}&interval=5m&limit=1000`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const bars = await r.json();
+    if (bars.length < 5) throw new Error('too few bars');
+
+    const trades = [];
+    for (let i = 0; i < bars.length - 3; i++) {
+      const nowClose = parseFloat(bars[i][4]);
+      const futureClose = parseFloat(bars[i + 3][4]); // <-- the cheat: 15m look-ahead
+      let dir, pct, win;
+      if (futureClose > nowClose) {
+        dir = 'LONG';
+        pct = (futureClose - nowClose) / nowClose * 100;
+        win = pct > 0;
+      } else if (futureClose < nowClose) {
+        dir = 'SHORT';
+        pct = (nowClose - futureClose) / nowClose * 100;
+        win = pct > 0;
+      } else {
+        dir = 'FLAT';
+        pct = 0;
+        win = false;
+      }
+      trades.push({
+        i,
+        t: new Date(bars[i][0]).toLocaleString(),
+        nowClose, futureClose, dir, pct, win
+      });
+    }
+
+    const n = trades.length;
+    const wins = trades.filter(t => t.win).length;
+    const wr = (wins / n) * 100;
+    const avg = trades.reduce((a, b) => a + b.pct, 0) / n;
+    const tot = trades.reduce((a, b) => a + b.pct, 0);
+
+    $('cN').textContent = n.toLocaleString();
+    $('cWR').textContent = wr.toFixed(2) + '%';
+    $('cAvg').textContent = (avg >= 0 ? '+' : '') + avg.toFixed(4) + '%';
+    $('cTot').textContent = (tot >= 0 ? '+' : '') + tot.toFixed(1) + '%';
+
+    // Show last 12 trades
+    const recent = trades.slice(-12).reverse();
+    listEl.innerHTML = recent.map(t => `
+      <div class="cheat-row">
+        <span>${t.t}</span>
+        <span>${t.dir} ${t.nowClose.toFixed(0)}→${t.futureClose.toFixed(0)}</span>
+        <span class="${t.win ? 'cheat-win' : 'cheat-flat'}">${t.win ? 'WIN +' : 'FLAT '}${t.pct.toFixed(3)}%</span>
+      </div>
+    `).join('');
+
+    log(`LOOK-AHEAD CHEAT (${S.sym}): n=${n} WR=${wr.toFixed(2)}% avg=${avg.toFixed(4)}% — HINDSIGHT ONLY`, 'l-err');
+  } catch (e) {
+    listEl.innerHTML = `<div class="empty">error: ${esc(e.message)}</div>`;
+    log('cheat backtest failed: ' + e.message, 'l-err');
+  }
+}
+
 /* ============ WEBSOCKETS ============ */
 function connectAgg() {
   const ws = new WebSocket(WS_AGG_BASE + S.sym.toLowerCase() + '@aggTrade');
@@ -477,13 +568,10 @@ function computeOrderflow() {
   S.scores.orderflow = clamp((ratio - 0.5) * 5, -1, 1);
   S.evidence.orderflow = { buyRatio:+ratio.toFixed(3) };
 }
-
 function computeLargeTrades() {
-  if (!S.largeTrades.length) { S.scores.orderflow = S.scores.orderflow; S.evidence.whale = { count:0 }; return; }
+  if (!S.largeTrades.length) { S.evidence.whale = { count:0 }; return; }
   let buy=0, sell=0;
   for (const t of S.largeTrades) { if (t.side==='buy') buy += t.notional; else sell += t.notional; }
-  const total = buy + sell;
-  if (total < 50000) return;
   S.evidence.whale = { buy:Math.round(buy), sell:Math.round(sell), count:S.largeTrades.length };
 }
 
@@ -718,12 +806,11 @@ function fireSignal() {
     return l;
   });
   const evText = parts.join(' · ');
-  log(`SIGNAL ${S.direction} ${S.sym} conv=${S.convergence.toFixed(2)} [${S.layersAgreeing.join(', ')}]`,
+  log(`REAL SIGNAL ${S.direction} ${S.sym} conv=${S.convergence.toFixed(2)} [${S.layersAgreeing.join(', ')}]`,
       S.direction==='LONG' ? 'l-pos' : 'l-neg');
   log(`  ${evText}`, 'l-hdr');
   showBanner(S.direction, S.convergence, evText);
 
-  // ATR-based position levels
   const atr = S.atr || (S.price * 0.004);
   let entry, stop, t1, t2;
   if (S.direction === 'LONG') {
@@ -735,7 +822,7 @@ function fireSignal() {
   renderPos();
 
   ringBell();
-  notify(`BTC ${S.direction} @ $${fmtP(S.price)}`, `Conv ${S.convergence.toFixed(2)} · ${S.layersAgreeing.length}/8 layers`);
+  notify(`${S.sym} ${S.direction} @ $${fmtP(S.price)}`, `Conv ${S.convergence.toFixed(2)} · ${S.layersAgreeing.length}/8 layers`);
 
   if (TG.enabled && TG.token && TG.chatId) {
     const msg = `<b>${S.sym} ${S.direction}</b> @ $${fmtP(S.price)}\n` +
@@ -851,7 +938,6 @@ function drawChart() {
   const step = (W - padX*2) / n;
   const bodyW = Math.max(2, step * 0.65);
 
-  // grid lines
   ctx.strokeStyle = '#15151f';
   ctx.lineWidth = 1;
   for (let i = 0; i <= 3; i++) {
@@ -859,7 +945,6 @@ function drawChart() {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
   }
 
-  // volume bars at bottom
   const vols = data.map(k => parseFloat(k[5]));
   const maxVol = Math.max(...vols) || 1;
   for (let i = 0; i < n; i++) {
@@ -872,7 +957,6 @@ function drawChart() {
     ctx.fillRect(x, H - vh - 2, bodyW, vh);
   }
 
-  // candles
   for (let i = 0; i < n; i++) {
     const k = data[i];
     const open = parseFloat(k[1]), high = parseFloat(k[2]), low = parseFloat(k[3]), close = parseFloat(k[4]);
@@ -893,7 +977,6 @@ function drawChart() {
     ctx.fillRect(bx, top, bodyW, bh);
   }
 
-  // MA20
   if (data.length >= 20) {
     const closes = data.map(k => parseFloat(k[4]));
     const ma = [];
@@ -917,7 +1000,6 @@ function drawChart() {
     ctx.stroke();
   }
 
-  // current price line
   if (S.price) {
     const yP = padTop + (1 - (S.price - min)/range) * chartH;
     ctx.strokeStyle = 'rgba(255,204,0,0.7)';
@@ -1123,6 +1205,7 @@ function switchSymbol(sym) {
   renderLiqs();
   connectAgg(); connectDepth();
   pollKlines(); pollFunding(); pollOI();
+  runCheatBacktest();
   log(`switched to ${sym}`, 'l-ok');
   render();
 }
@@ -1131,6 +1214,12 @@ function switchSymbol(sym) {
 $('syms').addEventListener('click', e => {
   const b = e.target.closest('.sym');
   if (b) switchSymbol(b.dataset.sym);
+});
+$('cheatRun').addEventListener('click', runCheatBacktest);
+$('cheatClear').addEventListener('click', () => {
+  $('cN').textContent = '—'; $('cWR').textContent = '—';
+  $('cAvg').textContent = '—'; $('cTot').textContent = '—';
+  $('cheatList').innerHTML = '<div class="empty">cleared</div>';
 });
 $('threshold').addEventListener('change', e => {
   S.threshold = clamp(parseFloat(e.target.value) || 0.60, 0.3, 0.95);
@@ -1192,6 +1281,7 @@ pollKlines();
 pollFunding();
 pollOI();
 pollFNG();
+runCheatBacktest();
 setInterval(pollKlines, 30000);
 setInterval(pollFunding, 30000);
 setInterval(pollOI, 30000);
