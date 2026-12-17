@@ -2,165 +2,344 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>BTC Convergence Signal Engine</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<title>BTC Signal Engine</title>
 <style>
-  :root { color-scheme: dark; }
-  body { font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace;
-         background:#0a0a0a; color:#ddd; margin:0; padding:20px; }
-  h1 { font-size:15px; margin:0 0 4px; }
-  .sub { color:#777; font-size:11px; margin-bottom:14px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-          gap:10px; margin-bottom:14px; }
-  .card { background:#141414; border:1px solid #242424; border-radius:6px; padding:10px 12px; }
-  .label { color:#777; font-size:10px; text-transform:uppercase; letter-spacing:.08em; }
-  .big { font-size:18px; margin-top:4px; }
-  .gauge { position:relative; height:28px; background:#0d0d0d; border:1px solid #242424;
-           border-radius:4px; overflow:hidden; margin-top:6px; }
-  .gauge-zero { position:absolute; left:50%; top:0; bottom:0; width:1px; background:#333; }
-  .gauge-fill { position:absolute; top:4px; bottom:4px; border-radius:2px; transition:all .4s; }
-  .gauge-marker { position:absolute; top:0; bottom:0; width:2px; background:#fff; transition:left .4s; }
-  .layer { display:flex; align-items:center; gap:8px; margin:4px 0; }
-  .layer-name { width:90px; color:#888; font-size:11px; }
-  .layer-bar { flex:1; height:10px; background:#0d0d0d; border:1px solid #242424;
-               border-radius:2px; position:relative; overflow:hidden; }
-  .layer-bar-zero { position:absolute; left:50%; top:0; bottom:0; width:1px; background:#333; }
-  .layer-fill { position:absolute; top:1px; bottom:1px; transition:all .4s; }
-  .layer-val { width:46px; text-align:right; font-size:11px; color:#aaa; }
-  .controls { display:flex; gap:8px; flex-wrap:wrap; align-items:end; margin:14px 0; }
-  .controls label { display:flex; flex-direction:column; font-size:10px; color:#777; }
-  .controls input { background:#0d0d0d; color:#ddd; border:1px solid #333;
-                    border-radius:3px; padding:4px 6px; font:inherit; width:80px; font-size:11px; }
-  button { background:#1f3a1f; color:#ddd; border:1px solid #2f5f2f;
-           border-radius:3px; padding:6px 11px; font:inherit; cursor:pointer; font-size:11px; }
-  button:hover { background:#264a26; }
-  button:disabled { opacity:.5; cursor:default; }
-  #testBell { background:#1a1a3a; border-color:#2f2f5f; }
-  .log { background:#0a0a0a; border:1px solid #1e1e1e; border-radius:4px;
-         padding:8px; height:220px; overflow:auto; font-size:11px; color:#888; }
-  .sig-pos { color:#7f7; }
-  .sig-neg { color:#f77; }
-  .sig-hdr { color:#ff6; font-weight:bold; }
-  .err { color:#f77; }
-  .ok { color:#7f7; }
-  .flash { animation:flash .8s ease-out; }
-  @keyframes flash { 0% { background:#3a1a1a; } 100% { background:#141414; } }
-  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:11px; }
-  th, td { border:1px solid #222; padding:3px 7px; text-align:right; }
-  th { background:#141414; color:#777; font-weight:normal; }
-  td.l { text-align:left; }
+  :root {
+    color-scheme: dark;
+    --bg: #07070c;
+    --panel: #101018;
+    --panel2: #15151f;
+    --border: #1e1e2c;
+    --text: #e8e8f0;
+    --dim: #6a6a80;
+    --dim2: #4a4a5c;
+    --green: #00e676;
+    --green-dim: #00a854;
+    --red: #ff3b5c;
+    --red-dim: #b32340;
+    --accent: #6c7bff;
+    --gold: #ffcc00;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Mono", "Menlo", ui-monospace, monospace;
+    background: var(--bg);
+    color: var(--text);
+    padding: env(safe-area-inset-top, 0) 14px calc(env(safe-area-inset-bottom, 0) + 20px);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at top, rgba(108,123,255,0.08), transparent 60%),
+      radial-gradient(ellipse at bottom, rgba(0,230,118,0.04), transparent 60%);
+  }
+
+  /* ---------- HEADER ---------- */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .brand-dot.off { background: var(--red); box-shadow: 0 0 10px var(--red); animation: none; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .brand-name {
+    font-size: 15px; font-weight: 700; letter-spacing: 0.02em;
+    background: linear-gradient(90deg, #fff, #8b93ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .brand-tag { font-size: 9px; color: var(--dim2); letter-spacing: 0.15em; text-transform: uppercase; }
+
+  /* ---------- HERO PRICE ---------- */
+  .hero {
+    background: linear-gradient(135deg, var(--panel) 0%, var(--panel2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px 18px;
+    margin-bottom: 12px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -50%; right: -20%;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(108,123,255,0.15), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label { font-size: 10px; color: var(--dim); letter-spacing: 0.15em; text-transform: uppercase; }
+  .hero-price {
+    font-size: 38px; font-weight: 800; letter-spacing: -0.02em;
+    margin: 6px 0 2px; font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .hero-change { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .hero-change.up { color: var(--green); }
+  .hero-change.down { color: var(--red); }
+  .spark { width: 100%; height: 44px; margin-top: 10px; display: block; }
+
+  /* ---------- CONVERGENCE GAUGE ---------- */
+  .gauge-wrap {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .gauge-svg { flex-shrink: 0; filter: drop-shadow(0 0 12px rgba(108,123,255,0.3)); }
+  .gauge-info { flex: 1; min-width: 0; }
+  .gauge-label { font-size: 10px; color: var(--dim); letter-spacing: 0.15em; text-transform: uppercase; }
+  .gauge-value {
+    font-size: 30px; font-weight: 800; line-height: 1;
+    margin: 4px 0 6px; font-variant-numeric: tabular-nums;
+    transition: color .3s;
+  }
+  .gauge-dir {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+    border: 1px solid var(--border); color: var(--dim);
+    transition: all .3s;
+  }
+  .gauge-dir.long { background: rgba(0,230,118,0.15); color: var(--green); border-color: var(--green-dim); box-shadow: 0 0 14px rgba(0,230,118,0.25); }
+  .gauge-dir.short { background: rgba(255,59,92,0.15); color: var(--red); border-color: var(--red-dim); box-shadow: 0 0 14px rgba(255,59,92,0.25); }
+  .agree { font-size: 11px; color: var(--dim); margin-top: 6px; }
+
+  /* ---------- LAYERS ---------- */
+  .layers-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 18px; padding: 16px 18px; margin-bottom: 12px;
+  }
+  .section-label { font-size: 10px; color: var(--dim); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 12px; }
+  .layer-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+  .layer-name { font-size: 11px; color: var(--dim); width: 88px; flex-shrink: 0; text-transform: uppercase; letter-spacing: 0.05em; }
+  .layer-track {
+    flex: 1; height: 8px; background: #0a0a12; border-radius: 4px;
+    position: relative; overflow: hidden;
+  }
+  .layer-center { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--dim2); }
+  .layer-fill {
+    position: absolute; top: 1px; bottom: 1px; border-radius: 3px;
+    transition: all .5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .layer-fill.pos { background: linear-gradient(90deg, rgba(0,230,118,0.3), var(--green)); box-shadow: 0 0 8px rgba(0,230,118,0.5); }
+  .layer-fill.neg { background: linear-gradient(90deg, var(--red), rgba(255,59,92,0.3)); box-shadow: 0 0 8px rgba(255,59,92,0.5); }
+  .layer-val { width: 44px; text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--dim); }
+  .layer-val.pos { color: var(--green); }
+  .layer-val.neg { color: var(--red); }
+
+  /* ---------- CONTROLS ---------- */
+  .controls {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    margin-bottom: 12px;
+  }
+  .ctrl {
+    flex: 1; min-width: 70px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px 10px;
+  }
+  .ctrl-label { font-size: 9px; color: var(--dim); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 3px; }
+  .ctrl-input {
+    background: transparent; border: none; color: var(--text);
+    font: inherit; font-size: 14px; font-weight: 600; width: 100%;
+    padding: 0; outline: none; font-variant-numeric: tabular-nums;
+  }
+  .btn {
+    background: linear-gradient(135deg, #1a3a1a, #0f2a0f);
+    border: 1px solid var(--green-dim);
+    color: var(--green); border-radius: 12px;
+    padding: 11px 16px; font: inherit; font-size: 12px; font-weight: 700;
+    letter-spacing: 0.05em; cursor: pointer;
+    transition: all .2s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .btn-ghost { background: var(--panel); border-color: var(--border); color: var(--dim); }
+
+  /* ---------- SIGNAL BANNER ---------- */
+  .banner {
+    display: none;
+    background: linear-gradient(135deg, rgba(0,230,118,0.12), rgba(0,230,118,0.03));
+    border: 1px solid var(--green-dim);
+    border-radius: 18px; padding: 16px 18px; margin-bottom: 12px;
+    animation: bannerIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .banner.show { display: block; }
+  .banner.short {
+    background: linear-gradient(135deg, rgba(255,59,92,0.12), rgba(255,59,92,0.03));
+    border-color: var(--red-dim);
+  }
+  @keyframes bannerIn {
+    0% { transform: scale(0.9) translateY(-10px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .banner-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .banner-title { font-size: 11px; color: var(--dim); letter-spacing: 0.15em; text-transform: uppercase; }
+  .banner-dir { font-size: 22px; font-weight: 900; letter-spacing: 0.05em; }
+  .banner.long .banner-dir { color: var(--green); text-shadow: 0 0 20px rgba(0,230,118,0.5); }
+  .banner.short .banner-dir { color: var(--red); text-shadow: 0 0 20px rgba(255,59,92,0.5); }
+  .banner-ev { font-size: 11px; color: var(--dim); line-height: 1.6; }
+
+  /* ---------- LOG + HISTORY ---------- */
+  .log-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 18px; padding: 14px 16px;
+  }
+  .log { max-height: 200px; overflow: auto; font-size: 11px; color: var(--dim); }
+  .log div { padding: 2px 0; }
+  .log .l-pos { color: var(--green); }
+  .log .l-neg { color: var(--red); }
+  .log .l-hdr { color: var(--gold); font-weight: 600; }
+  .log .l-err { color: var(--red); }
+  .log .l-ok { color: var(--green); }
 </style>
 </head>
 <body>
-<h1>BTC Convergence Signal Engine</h1>
-<div class="sub">5 independent layers → weighted convergence → directional signal with evidence. Public data only. Not financial advice.</div>
 
-<div class="grid">
-  <div class="card" id="priceCard">
-    <div class="label">BTC/USDT</div>
-    <div class="big" id="price">—</div>
-  </div>
-  <div class="card" id="convCard">
-    <div class="label">Convergence</div>
-    <div class="big" id="convVal">—</div>
-    <div class="gauge">
-      <div class="gauge-zero"></div>
-      <div class="gauge-fill" id="convFill"></div>
-      <div class="gauge-marker" id="convMarker" style="left:50%"></div>
+<header>
+  <div class="brand">
+    <div class="brand-dot" id="brandDot"></div>
+    <div>
+      <div class="brand-name">BTC SIGNAL ENGINE</div>
+      <div class="brand-tag">5-layer convergence</div>
     </div>
   </div>
-  <div class="card">
-    <div class="label">Direction</div>
-    <div class="big" id="direction">—</div>
-    <div class="label" style="margin-top:6px;">Layers agreeing</div>
-    <div id="agree" style="font-size:11px; color:#aaa;">—</div>
-  </div>
-  <div class="card">
-    <div class="label">Feed</div>
-    <div class="big" id="status" style="font-size:13px;">connecting…</div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">BTC / USDT</div>
+  <div class="hero-price" id="price">—</div>
+  <div class="hero-change" id="change">waiting for feed…</div>
+  <svg class="spark" id="spark" viewBox="0 0 300 44" preserveAspectRatio="none"></svg>
+</div>
+
+<!-- GAUGE -->
+<div class="gauge-wrap">
+  <svg class="gauge-svg" width="110" height="110" viewBox="0 0 110 110">
+    <circle cx="55" cy="55" r="44" fill="none" stroke="#1a1a26" stroke-width="8"/>
+    <circle cx="55" cy="55" r="44" fill="none" stroke="#2a2a3a" stroke-width="1"
+            stroke-dasharray="2 4" opacity="0.5"/>
+    <path id="arcBg" d="" fill="none" stroke="#15151f" stroke-width="8" stroke-linecap="round"/>
+    <path id="arcFill" d="" fill="none" stroke="#6c7bff" stroke-width="8"
+          stroke-linecap="round" stroke-dasharray="0 999"
+          style="transition: stroke-dasharray .5s cubic-bezier(0.4,0,0.2,1), stroke .3s;"/>
+    <circle cx="55" cy="55" r="30" fill="#0a0a12"/>
+    <text id="gaugeVal" x="55" y="59" text-anchor="middle"
+          font-family="ui-monospace,monospace" font-size="17" font-weight="800"
+          fill="#8b93ff" font-variant-numeric="tabular-nums">0.00</text>
+  </svg>
+  <div class="gauge-info">
+    <div class="gauge-label">Convergence</div>
+    <div class="gauge-value" id="convVal">0.00</div>
+    <div class="gauge-dir" id="dirBadge">NEUTRAL</div>
+    <div class="agree" id="agree">0 / 5 layers</div>
   </div>
 </div>
 
-<div class="card" style="margin-bottom:14px;">
-  <div class="label" style="margin-bottom:8px;">Layer scores (−1 bearish → +1 bullish)</div>
+<!-- SIGNAL BANNER -->
+<div class="banner" id="banner">
+  <div class="banner-head">
+    <div class="banner-title">Signal fired</div>
+    <div class="banner-dir" id="bannerDir">LONG</div>
+  </div>
+  <div class="banner-ev" id="bannerEv"></div>
+</div>
+
+<!-- LAYERS -->
+<div class="layers-card">
+  <div class="section-label">Layer breakdown</div>
   <div id="layers"></div>
 </div>
 
+<!-- CONTROLS -->
 <div class="controls">
-  <label>Conv threshold <input id="threshold" type="number" value="0.65" min="0.3" max="0.95" step="0.05"></label>
-  <label>Min layers agree <input id="minLayers" type="number" value="3" min="2" max="5"></label>
-  <label>Cooldown (s) <input id="cooldown" type="number" value="60" min="0"></label>
-  <button id="enableBell">Enable bell</button>
-  <button id="testBell">Test bell</button>
+  <div class="ctrl">
+    <div class="ctrl-label">Threshold</div>
+    <input class="ctrl-input" id="threshold" type="number" value="0.65" min="0.3" max="0.95" step="0.05">
+  </div>
+  <div class="ctrl">
+    <div class="ctrl-label">Min layers</div>
+    <input class="ctrl-input" id="minLayers" type="number" value="3" min="2" max="5">
+  </div>
+  <div class="ctrl">
+    <div class="ctrl-label">Cooldown s</div>
+    <input class="ctrl-input" id="cooldown" type="number" value="60" min="0">
+  </div>
+</div>
+<div class="controls">
+  <button class="btn" id="enableBell">🔔 ENABLE BELL</button>
+  <button class="btn btn-ghost" id="testBell">TEST</button>
 </div>
 
-<div class="log" id="log">waiting for feed…</div>
-
-<table id="history">
-  <thead><tr><th>Time</th><th>Dir</th><th>Conv</th><th>Layers</th><th class="l">Evidence</th></tr></thead>
-  <tbody></tbody>
-</table>
+<!-- LOG -->
+<div class="log-card">
+  <div class="section-label">Signal log</div>
+  <div class="log" id="log">waiting for feed…</div>
+</div>
 
 <script>
-// ============ CONFIG ============
 const SYMBOL = 'BTCUSDT';
 const WS_URL = 'wss://stream.binance.com:9443/ws/btcusdt@aggTrade';
-const KLINES_URL = `https://api.binance.com/api/v3/klines?symbol=${SYMBOL}&interval=5m&limit=100`;
+const KLINES_URL = `https://api.binance.com/api/v3/klines?symbol=${SYMBOL}&interval=5m&limit=60`;
 const FUNDING_URL = `https://fapi.binance.com/fapi/v1/premiumIndex?symbol=${SYMBOL}`;
 const OI_URL = `https://fapi.binance.com/fapi/v1/openInterest?symbol=${SYMBOL}`;
 const FNG_URL = 'https://api.alternative.me/fng/?limit=1';
 
-// Layer weights (must sum to 1)
 const WEIGHTS = { orderflow: 0.25, flow: 0.15, derivatives: 0.25, technical: 0.20, sentiment: 0.15 };
+const LAYER_LABELS = {
+  orderflow: 'Order Flow',
+  flow: 'Taker Flow',
+  derivatives: 'Derivatives',
+  technical: 'Technical',
+  sentiment: 'Sentiment',
+};
 
-// ============ STATE ============
 const S = {
-  price: 0,
-  trades: [],                 // rolling aggTrades {t, side, notional}
-  windowMs: 60000,
-  klines: [],                 // last 100 5m candles
-  funding: null,              // {rate, markPrice}
-  oi: null,                   // current OI
-  oiPrev: null,               // previous OI for delta
-  fng: null,                  // {value, classification}
+  price: 0, prevPrice: 0,
+  priceHistory: [],
+  trades: [], windowMs: 60000,
+  klines: [],
+  funding: null, oi: null, oiPrev: null, fng: null,
   scores: { orderflow: 0, flow: 0, derivatives: 0, technical: 0, sentiment: 0 },
   evidence: {},
-  convergence: 0,
-  direction: null,
-  layersAgreeing: [],
-  threshold: 0.65,
-  minLayers: 3,
-  cooldownMs: 60000,
-  lastAlertTs: 0,
-  bellEnabled: false,
-  audioCtx: null,
-  ws: null,
-  connected: false,
+  convergence: 0, direction: null, layersAgreeing: [],
+  threshold: 0.65, minLayers: 3, cooldownMs: 60000,
+  lastAlertTs: 0, bellEnabled: false, audioCtx: null,
+  ws: null, connected: false,
+  pendingBanner: null,
 };
 
 const $ = id => document.getElementById(id);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 function log(msg, cls) {
   const d = document.createElement('div');
   if (cls) d.className = cls;
   d.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
   const box = $('log');
   box.appendChild(d);
-  while (box.children.length > 300) box.removeChild(box.firstChild);
+  while (box.children.length > 200) box.removeChild(box.firstChild);
   box.scrollTop = box.scrollHeight;
 }
 
-// ============ LAYER 1: ORDER FLOW (real-time aggTrade) ============
+/* ============ WEBSOCKET ============ */
 function onTrade(msg) {
   const p = parseFloat(msg.p), q = parseFloat(msg.q);
   if (!isFinite(p) || !isFinite(q)) return;
+  S.prevPrice = S.price;
   S.price = p;
-  // m=true: buyer is maker → seller aggressed → aggressive SELL
+  S.priceHistory.push(p);
+  if (S.priceHistory.length > 120) S.priceHistory.shift();
+
   const side = msg.m ? 'sell' : 'buy';
   S.trades.push({ t: Date.now(), side, notional: p * q });
   const cutoff = Date.now() - S.windowMs;
   while (S.trades.length && S.trades[0].t < cutoff) S.trades.shift();
+
   computeOrderflow();
+  computeConvergence();
   render();
 }
 
@@ -171,164 +350,104 @@ function computeOrderflow() {
   }
   const total = buy + sell;
   if (total < 1000) { S.scores.orderflow = 0; return; }
-  const buyRatio = buy / total;           // 0..1
-  // buyRatio 0.5 = neutral; 0.65+ bullish, 0.35- bearish
-  S.scores.orderflow = clamp((buyRatio - 0.5) * 5, -1, 1);
-  S.evidence.orderflow = {
-    buyNotional: Math.round(buy),
-    sellNotional: Math.round(sell),
-    buyRatio: +buyRatio.toFixed(3),
-    trades: S.trades.length,
-  };
+  const ratio = buy / total;
+  S.scores.orderflow = clamp((ratio - 0.5) * 5, -1, 1);
+  S.evidence.orderflow = { buyRatio: +ratio.toFixed(3), buy: Math.round(buy), sell: Math.round(sell) };
 }
 
-// ============ LAYER 2: FLOW PROXY (klines taker buy ratio) ============
+/* ============ FLOW ============ */
 function computeFlow() {
   if (S.klines.length < 2) { S.scores.flow = 0; return; }
-  // Last 3 candles: taker buy quote vs total quote
   const recent = S.klines.slice(-3);
-  let takerBuy = 0, quoteVol = 0;
-  for (const k of recent) {
-    takerBuy += parseFloat(k[10]);     // takerBuyQuoteVolume
-    quoteVol += parseFloat(k[7]);      // quoteVolume
-  }
-  if (quoteVol <= 0) { S.scores.flow = 0; return; }
-  const ratio = takerBuy / quoteVol;   // 0..1, >0.5 = aggressive buying
+  let tb = 0, qv = 0;
+  for (const k of recent) { tb += parseFloat(k[10]); qv += parseFloat(k[7]); }
+  if (qv <= 0) { S.scores.flow = 0; return; }
+  const ratio = tb / qv;
   S.scores.flow = clamp((ratio - 0.5) * 4, -1, 1);
-  S.evidence.flow = {
-    takerBuyQuote: Math.round(takerBuy),
-    quoteVolume: Math.round(quoteVol),
-    ratio: +ratio.toFixed(3),
-  };
+  S.evidence.flow = { ratio: +ratio.toFixed(3) };
 }
 
-// ============ LAYER 3: DERIVATIVES (funding + OI delta) ============
+/* ============ DERIVATIVES ============ */
 function computeDerivatives() {
   if (!S.funding || !S.oi) { S.scores.derivatives = 0; return; }
   const rate = parseFloat(S.funding.lastFundingRate);
-  // Funding: positive = crowded longs = bearish contrarian
-  //          negative = crowded shorts = bullish contrarian
-  const fScore = clamp(-rate * 20000, -1, 1);  // 0.0005 → ∓1
-
-  // OI delta: rising OI with rising price = continuation (bullish)
-  //           falling OI with rising price = short covering (weak)
+  const fScore = clamp(-rate * 20000, -1, 1);
   let oiScore = 0;
   if (S.oiPrev && S.oiPrev > 0) {
-    const oiDelta = (S.oi.oi - S.oiPrev) / S.oiPrev;   // fraction
+    const oiDelta = (S.oi.oi - S.oiPrev) / S.oiPrev;
     const priceDelta = S.klines.length >= 2
-      ? (parseFloat(S.klines[S.klines.length-1][4]) - parseFloat(S.klines[0][4]))
-        / parseFloat(S.klines[0][4])
+      ? (parseFloat(S.klines[S.klines.length-1][4]) - parseFloat(S.klines[0][4])) / parseFloat(S.klines[0][4])
       : 0;
-    // Combined: OI growing AND price growing → bullish continuation
     oiScore = clamp(oiDelta * 500 * Math.sign(priceDelta || 1), -1, 1);
   }
   S.scores.derivatives = clamp(0.6 * fScore + 0.4 * oiScore, -1, 1);
   S.evidence.derivatives = {
-    fundingRate: rate,
     fundingPct: +(rate * 100).toFixed(4),
     oi: Math.round(S.oi.oi),
-    oiPrev: S.oiPrev ? Math.round(S.oiPrev) : null,
-    fScore: +fScore.toFixed(2),
-    oiScore: +oiScore.toFixed(2),
   };
 }
 
-// ============ LAYER 4: TECHNICAL (RSI + MACD + OBV slope) ============
-function ema(arr, period) {
-  const k = 2 / (period + 1);
-  let e = arr[0];
-  const out = [e];
-  for (let i = 1; i < arr.length; i++) {
-    e = arr[i] * k + e * (1 - k);
-    out.push(e);
-  }
+/* ============ TECHNICAL ============ */
+function ema(arr, p) {
+  const k = 2 / (p + 1); let e = arr[0]; const out = [e];
+  for (let i = 1; i < arr.length; i++) { e = arr[i]*k + e*(1-k); out.push(e); }
   return out;
 }
-
-function rsi(closes, period = 14) {
-  if (closes.length < period + 1) return 50;
-  let gains = 0, losses = 0;
-  for (let i = 1; i <= period; i++) {
-    const d = closes[i] - closes[i - 1];
-    if (d > 0) gains += d; else losses -= d;
+function rsi(closes, p = 14) {
+  if (closes.length < p + 1) return 50;
+  let g = 0, l = 0;
+  for (let i = 1; i <= p; i++) { const d = closes[i] - closes[i-1]; if (d > 0) g += d; else l -= d; }
+  let ag = g/p, al = l/p;
+  for (let i = p + 1; i < closes.length; i++) {
+    const d = closes[i] - closes[i-1];
+    ag = (ag*(p-1) + (d > 0 ? d : 0))/p;
+    al = (al*(p-1) + (d < 0 ? -d : 0))/p;
   }
-  let avgG = gains / period, avgL = losses / period;
-  for (let i = period + 1; i < closes.length; i++) {
-    const d = closes[i] - closes[i - 1];
-    avgG = (avgG * (period - 1) + (d > 0 ? d : 0)) / period;
-    avgL = (avgL * (period - 1) + (d < 0 ? -d : 0)) / period;
-  }
-  if (avgL === 0) return 100;
-  const rs = avgG / avgL;
-  return 100 - 100 / (1 + rs);
+  if (al === 0) return 100;
+  return 100 - 100/(1 + ag/al);
 }
-
 function computeTechnical() {
   if (S.klines.length < 30) { S.scores.technical = 0; return; }
   const closes = S.klines.map(k => parseFloat(k[4]));
-  const volumes = S.klines.map(k => parseFloat(k[5]));
-
-  // RSI
+  const vols = S.klines.map(k => parseFloat(k[5]));
   const r = rsi(closes, 14);
-  // RSI >70 overbought (bearish), <30 oversold (bullish), centered around 50
-  const rsiScore = clamp((50 - r) / 30, -1, 1);   // invert: overbought → bearish
-
-  // MACD histogram
-  const ema12 = ema(closes, 12);
-  const ema26 = ema(closes, 26);
-  const macd = ema12.map((v, i) => v - ema26[i]);
-  const signal = ema(macd, 9);
-  const hist = macd[macd.length - 1] - signal[signal.length - 1];
-  const macdScore = clamp(hist / (closes[closes.length - 1] * 0.002), -1, 1);
-
-  // OBV slope (last 10 candles)
+  const rsiScore = clamp((50 - r) / 30, -1, 1);
+  const e12 = ema(closes, 12), e26 = ema(closes, 26);
+  const macd = e12.map((v, i) => v - e26[i]);
+  const sig = ema(macd, 9);
+  const hist = macd[macd.length-1] - sig[sig.length-1];
+  const macdScore = clamp(hist / (closes[closes.length-1] * 0.002), -1, 1);
   const obv = [0];
   for (let i = 1; i < closes.length; i++) {
-    const prev = obv[i - 1];
-    if (closes[i] > closes[i - 1]) obv.push(prev + volumes[i]);
-    else if (closes[i] < closes[i - 1]) obv.push(prev - volumes[i]);
+    const prev = obv[i-1];
+    if (closes[i] > closes[i-1]) obv.push(prev + vols[i]);
+    else if (closes[i] < closes[i-1]) obv.push(prev - vols[i]);
     else obv.push(prev);
   }
   const tail = obv.slice(-10);
-  const obvSlope = (tail[tail.length - 1] - tail[0]) /
-                   (Math.abs(tail[0]) + 1e-9);
-  const obvScore = clamp(obvSlope * 5, -1, 1);
-
-  S.scores.technical = clamp(0.4 * rsiScore + 0.35 * macdScore + 0.25 * obvScore, -1, 1);
-  S.evidence.technical = {
-    rsi: +r.toFixed(1),
-    macdHist: +hist.toFixed(4),
-    obvSlope: +obvSlope.toFixed(3),
-  };
+  const slope = (tail[tail.length-1] - tail[0]) / (Math.abs(tail[0]) + 1e-9);
+  const obvScore = clamp(slope * 5, -1, 1);
+  S.scores.technical = clamp(0.4*rsiScore + 0.35*macdScore + 0.25*obvScore, -1, 1);
+  S.evidence.technical = { rsi: +r.toFixed(1), macd: +hist.toFixed(2) };
 }
 
-// ============ LAYER 5: SENTIMENT (Fear & Greed, contrarian) ============
+/* ============ SENTIMENT ============ */
 function computeSentiment() {
   if (!S.fng) { S.scores.sentiment = 0; return; }
-  const v = parseInt(S.fng.value, 10);      // 0..100
-  // Extreme fear (<25) = contrarian bullish
-  // Extreme greed (>75) = contrarian bearish
-  const score = clamp((50 - v) / 35, -1, 1);
-  S.scores.sentiment = score;
-  S.evidence.sentiment = {
-    fng: v,
-    classification: S.fng.value_classification,
-  };
+  const v = parseInt(S.fng.value, 10);
+  S.scores.sentiment = clamp((50 - v) / 35, -1, 1);
+  S.evidence.sentiment = { fng: v, label: S.fng.value_classification };
 }
 
-// ============ CONVERGENCE ENGINE ============
+/* ============ CONVERGENCE ============ */
 function computeConvergence() {
   let conv = 0;
-  for (const [k, w] of Object.entries(WEIGHTS)) {
-    conv += w * S.scores[k];
-  }
+  for (const [k, w] of Object.entries(WEIGHTS)) conv += w * S.scores[k];
   S.convergence = conv;
-
   const dir = conv > 0 ? 1 : -1;
   S.layersAgreeing = Object.entries(S.scores)
     .filter(([, v]) => Math.sign(v) === dir && Math.abs(v) > 0.15)
     .map(([k]) => k);
-
   if (Math.abs(conv) >= S.threshold && S.layersAgreeing.length >= S.minLayers) {
     S.direction = conv > 0 ? 'LONG' : 'SHORT';
     fireSignal();
@@ -341,116 +460,150 @@ function fireSignal() {
   const now = Date.now();
   if (now - S.lastAlertTs < S.cooldownMs) return;
   S.lastAlertTs = now;
-
   const ev = S.evidence;
-  const summary = S.layersAgreeing.map(l => {
+  const parts = S.layersAgreeing.map(l => {
     const e = ev[l] || {};
-    if (l === 'orderflow') return `flow buyRatio=${e.buyRatio}`;
-    if (l === 'flow') return `taker=${e.ratio}`;
-    if (l === 'derivatives') return `funding=${e.fundingPct}% oi=${e.oi}`;
-    if (l === 'technical') return `rsi=${e.rsi} macd=${e.macdHist}`;
-    if (l === 'sentiment') return `fng=${e.fng}`;
+    if (l === 'orderflow') return `flow ${e.buyRatio}`;
+    if (l === 'flow') return `taker ${e.ratio}`;
+    if (l === 'derivatives') return `funding ${e.fundingPct}%`;
+    if (l === 'technical') return `rsi ${e.rsi}`;
+    if (l === 'sentiment') return `fng ${e.fng}`;
     return l;
-  }).join(' | ');
-
-  log(`SIGNAL ${S.direction} conv=${S.convergence.toFixed(2)} [${S.layersAgreeing.join(',')}]`,
-      S.direction === 'LONG' ? 'sig-pos' : 'sig-neg');
-  log(`  evidence: ${summary}`, 'sig-hdr');
-
-  addHistoryRow(S.direction, S.convergence, S.layersAgreeing, summary);
-  flash('convCard');
+  });
+  log(`SIGNAL ${S.direction}  conv=${S.convergence.toFixed(2)}  [${S.layersAgreeing.join(', ')}]`,
+      S.direction === 'LONG' ? 'l-pos' : 'l-neg');
+  log(`  ${parts.join(' · ')}`, 'l-hdr');
+  showBanner(S.direction, S.convergence, parts.join(' · '));
   ringBell();
 }
 
-function addHistoryRow(dir, conv, layers, summary) {
-  const tbody = document.querySelector('#history tbody');
-  const tr = document.createElement('tr');
-  tr.innerHTML = `
-    <td>${new Date().toLocaleTimeString()}</td>
-    <td class="${dir === 'LONG' ? 'sig-pos' : 'sig-neg'}">${dir}</td>
-    <td>${conv.toFixed(2)}</td>
-    <td>${layers.join(',')}</td>
-    <td class="l" style="font-size:10px;">${summary}</td>`;
-  tbody.insertBefore(tr, tbody.firstChild);
-  while (tbody.children.length > 50) tbody.removeChild(tbody.lastChild);
+let bannerTimer = null;
+function showBanner(dir, conv, evText) {
+  const b = $('banner');
+  b.className = 'banner show ' + (dir === 'LONG' ? 'long' : 'short');
+  $('bannerDir').textContent = dir + '  ' + (conv >= 0 ? '+' : '') + conv.toFixed(2);
+  $('bannerEv').textContent = evText;
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => b.classList.remove('show'), 15000);
 }
 
-// ============ RENDERING ============
+/* ============ RENDER ============ */
 function render() {
+  // Price
   $('price').textContent = S.price
-    ? S.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    ? '$' + S.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     : '—';
 
-  const conv = S.convergence;
-  $('convVal').textContent = (conv >= 0 ? '+' : '') + conv.toFixed(2);
-  $('convVal').style.color = Math.abs(conv) >= S.threshold
-    ? (conv > 0 ? '#7f7' : '#f77') : '#ddd';
-
-  // Gauge bar
-  const fill = $('convFill');
-  const pct = Math.abs(conv) * 50;
-  if (conv >= 0) {
-    fill.style.left = '50%';
-    fill.style.width = pct + '%';
-    fill.style.background = '#3a7a3a';
+  // Change + spark
+  const ch = $('change');
+  if (S.prevPrice && S.price) {
+    const diff = S.price - S.prevPrice;
+    const pct = (diff / S.prevPrice) * 100;
+    ch.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(2)}  (${pct >= 0 ? '+' : ''}${pct.toFixed(3)}%)`;
+    ch.className = 'hero-change ' + (diff >= 0 ? 'up' : 'down');
   } else {
-    fill.style.left = (50 - pct) + '%';
-    fill.style.width = pct + '%';
-    fill.style.background = '#7a3a3a';
+    ch.textContent = 'waiting for feed…';
+    ch.className = 'hero-change';
   }
-  $('convMarker').style.left = (50 + conv * 50) + '%';
+  renderSpark();
 
-  $('direction').textContent = S.direction || '—';
-  $('direction').style.color = S.direction === 'LONG' ? '#7f7'
-    : S.direction === 'SHORT' ? '#f77' : '#555';
+  // Gauge
+  const conv = S.convergence;
+  const abs = Math.abs(conv);
+  const pct = abs; // 0..1
+  const arcLen = Math.PI * 44 * 1.0; // 180° arc, r=44
+  // Build arc path
+  const arcPath = (startAngle, endAngle, r, cx, cy) => {
+    const s = startAngle * Math.PI, e = endAngle * Math.PI;
+    const x1 = cx + r * Math.cos(s), y1 = cy + r * Math.sin(s);
+    const x2 = cx + r * Math.cos(e), y2 = cy + r * Math.sin(e);
+    const large = Math.abs(e - s) > Math.PI ? 1 : 0;
+    return `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}`;
+  };
+  // Arc from -180° (left) to 0° (right) sweeping through bottom → but simpler: use 210°..330° style
+  // Actually: draw semicircle on bottom: from 180° to 360° (i.e., PI to 2PI) → bottom arc
+  const startA = Math.PI, endA = 2 * Math.PI; // bottom half
+  // Background arc (full bottom half)
+  $('arcBg').setAttribute('d', arcPath(startA, endA, 44, 55, 55));
+  // Fill arc: from center (0) outward
+  const midA = startA + (endA - startA) * 0.5; // 1.5*PI = top? no, bottom center = PI*1.5
+  if (abs < 0.01) {
+    $('arcFill').setAttribute('d', '');
+    $('arcFill').style.strokeDasharray = '0 999';
+  } else {
+    // Fill from center of arc toward the appropriate side
+    const fillStart = conv >= 0 ? midA : midA - (endA - startA) * 0.5 * abs;
+    const fillEnd = conv >= 0 ? midA + (endA - startA) * 0.5 * abs : midA;
+    const fillPath = arcPath(fillStart, fillEnd, 44, 55, 55);
+    $('arcFill').setAttribute('d', fillPath);
+    $('arcFill').style.strokeDasharray = '999 999';
+    $('arcFill').style.stroke = conv >= 0 ? '#00e676' : '#ff3b5c';
+  }
+  $('gaugeVal').textContent = (conv >= 0 ? '+' : '') + conv.toFixed(2);
+  $('gaugeVal').setAttribute('fill', conv >= 0 ? '#00e676' : '#ff3b5c');
+
+  $('convVal').textContent = (conv >= 0 ? '+' : '') + conv.toFixed(2);
+  $('convVal').style.color = abs >= S.threshold
+    ? (conv >= 0 ? '#00e676' : '#ff3b5c') : '#e8e8f0';
+
+  const badge = $('dirBadge');
+  if (S.direction === 'LONG') { badge.textContent = 'LONG'; badge.className = 'gauge-dir long'; }
+  else if (S.direction === 'SHORT') { badge.textContent = 'SHORT'; badge.className = 'gauge-dir short'; }
+  else { badge.textContent = 'NEUTRAL'; badge.className = 'gauge-dir'; }
 
   $('agree').textContent = S.layersAgreeing.length
-    ? `${S.layersAgreeing.length}/5 · ${S.layersAgreeing.join(', ')}`
-    : '—';
+    ? `${S.layersAgreeing.length} / 5 layers agreeing`
+    : '0 / 5 layers';
 
-  // Layer bars
+  // Layers
   const layersEl = $('layers');
   layersEl.innerHTML = '';
   for (const [name, val] of Object.entries(S.scores)) {
     const row = document.createElement('div');
-    row.className = 'layer';
-    const bar = document.createElement('div');
-    bar.className = 'layer-bar';
-    bar.innerHTML = '<div class="layer-bar-zero"></div>';
-    const fill = document.createElement('div');
-    fill.className = 'layer-fill';
-    const pct = Math.abs(val) * 50;
-    if (val >= 0) {
-      fill.style.left = '50%';
-      fill.style.width = pct + '%';
-      fill.style.background = '#3a7a3a';
-    } else {
-      fill.style.left = (50 - pct) + '%';
-      fill.style.width = pct + '%';
-      fill.style.background = '#7a3a3a';
-    }
-    bar.appendChild(fill);
-    row.innerHTML = `<div class="layer-name">${name}</div>`;
-    row.appendChild(bar);
-    const valEl = document.createElement('div');
-    valEl.className = 'layer-val';
-    valEl.textContent = (val >= 0 ? '+' : '') + val.toFixed(2);
-    row.appendChild(valEl);
+    row.className = 'layer-row';
+    const pctW = Math.abs(val) * 50;
+    const fillCls = val >= 0 ? 'pos' : 'neg';
+    const fillLeft = val >= 0 ? '50%' : (50 - pctW) + '%';
+    row.innerHTML = `
+      <div class="layer-name">${LAYER_LABELS[name]}</div>
+      <div class="layer-track">
+        <div class="layer-center"></div>
+        <div class="layer-fill ${fillCls}" style="left:${fillLeft}; width:${pctW}%"></div>
+      </div>
+      <div class="layer-val ${val >= 0 ? 'pos' : 'neg'}">${(val >= 0 ? '+' : '') + val.toFixed(2)}</div>
+    `;
     layersEl.appendChild(row);
   }
 
-  $('status').textContent = S.connected ? 'live' : 'disconnected';
-  $('status').style.color = S.connected ? '#7f7' : '#f77';
+  // Brand dot
+  $('brandDot').className = 'brand-dot' + (S.connected ? '' : ' off');
 }
 
-function flash(id) {
-  const n = $(id);
-  n.classList.remove('flash');
-  void n.offsetWidth;
-  n.classList.add('flash');
+function renderSpark() {
+  const svg = $('spark');
+  if (S.priceHistory.length < 2) { svg.innerHTML = ''; return; }
+  const data = S.priceHistory.slice(-60);
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = (max - min) || 1;
+  const W = 300, H = 44, pad = 2;
+  const pts = data.map((v, i) => {
+    const x = pad + (i / (data.length - 1)) * (W - pad * 2);
+    const y = H - pad - ((v - min) / range) * (H - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  const up = data[data.length - 1] >= data[0];
+  const color = up ? '#00e676' : '#ff3b5c';
+  const fillColor = up ? 'rgba(0,230,118,0.12)' : 'rgba(255,59,92,0.12)';
+  const firstX = pad;
+  const lastX = W - pad;
+  const areaPath = `M ${firstX},${H} L ${pts.split(' ').join(' L ')} L ${lastX},${H} Z`;
+  svg.innerHTML = `
+    <path d="${areaPath}" fill="${fillColor}"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>
+  `;
 }
 
-// ============ BELL ============
+/* ============ BELL ============ */
 function ensureAudio() {
   if (!S.audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -461,100 +614,70 @@ function ensureAudio() {
 function ringBell() {
   if (!S.bellEnabled || !S.audioCtx) return;
   const ctx = S.audioCtx, now = ctx.currentTime;
-  const tones = [[880, 0], [1320, 0.13], [880, 0.26]];
+  const tones = [[880, 0], [1320, 0.13], [1760, 0.26]];
   for (const [freq, t] of tones) {
     const osc = ctx.createOscillator(), g = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
+    osc.type = 'sine'; osc.frequency.value = freq;
     g.gain.setValueAtTime(0.0001, now + t);
     g.gain.exponentialRampToValueAtTime(0.35, now + t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.55);
     osc.connect(g).connect(ctx.destination);
-    osc.start(now + t);
-    osc.stop(now + t + 0.65);
+    osc.start(now + t); osc.stop(now + t + 0.65);
   }
 }
 
-// ============ DATA POLLING ============
+/* ============ POLLING ============ */
 async function pollKlines() {
   try {
     const r = await fetch(KLINES_URL);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const data = await r.json();
-    S.klines = data;
-    computeFlow();
-    computeTechnical();
-    computeConvergence();
-    render();
-  } catch (e) {
-    log(`klines error: ${e.message}`, 'err');
-  }
+    S.klines = await r.json();
+    computeFlow(); computeTechnical(); computeConvergence(); render();
+  } catch (e) { log(`klines: ${e.message}`, 'l-err'); }
 }
-
 async function pollFunding() {
   try {
     const r = await fetch(FUNDING_URL);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     S.funding = await r.json();
-  } catch (e) {
-    log(`funding error: ${e.message}`, 'err');
-  }
+    computeDerivatives(); computeConvergence(); render();
+  } catch (e) { log(`funding: ${e.message}`, 'l-err'); }
 }
-
 async function pollOI() {
   try {
     const r = await fetch(OI_URL);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const data = await r.json();
     S.oiPrev = S.oi;
-    S.oi = data;
-    computeDerivatives();
-    computeConvergence();
-    render();
-  } catch (e) {
-    log(`OI error: ${e.message}`, 'err');
-  }
+    S.oi = await r.json();
+    computeDerivatives(); computeConvergence(); render();
+  } catch (e) { log(`oi: ${e.message}`, 'l-err'); }
 }
-
 async function pollFNG() {
   try {
     const r = await fetch(FNG_URL);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const data = await r.json();
-    S.fng = data.data[0];
-    computeSentiment();
-    computeConvergence();
-    render();
-  } catch (e) {
-    log(`FNG error: ${e.message}`, 'err');
-  }
+    const d = await r.json();
+    S.fng = d.data[0];
+    computeSentiment(); computeConvergence(); render();
+  } catch (e) { log(`fng: ${e.message}`, 'l-err'); }
 }
 
-// ============ WEBSOCKET ============
+/* ============ WS ============ */
 function connect() {
   const ws = new WebSocket(WS_URL);
   S.ws = ws;
-  ws.onopen = () => {
-    S.connected = true;
-    log('connected to Binance aggTrade feed', 'ok');
-    render();
-  };
-  ws.onmessage = (ev) => {
-    try {
-      const msg = JSON.parse(ev.data);
-      if (msg.e === 'aggTrade') onTrade(msg);
-    } catch (_) {}
+  ws.onopen = () => { S.connected = true; log('feed connected', 'l-ok'); render(); };
+  ws.onmessage = ev => {
+    try { const m = JSON.parse(ev.data); if (m.e === 'aggTrade') onTrade(m); } catch (_) {}
   };
   ws.onclose = () => {
-    S.connected = false;
-    log('ws closed, retrying in 2s', 'err');
-    render();
+    S.connected = false; log('feed lost, retrying…', 'l-err'); render();
     setTimeout(connect, 2000);
   };
-  ws.onerror = () => log('ws error', 'err');
+  ws.onerror = () => log('ws error', 'l-err');
 }
 
-// ============ WIRING ============
+/* ============ WIRING ============ */
 $('threshold').addEventListener('change', e => {
   S.threshold = clamp(parseFloat(e.target.value) || 0.65, 0.3, 0.95);
 });
@@ -567,9 +690,9 @@ $('cooldown').addEventListener('change', e => {
 $('enableBell').addEventListener('click', () => {
   ensureAudio();
   S.bellEnabled = true;
-  $('enableBell').textContent = 'Bell enabled';
+  $('enableBell').textContent = '🔔 BELL ON';
   $('enableBell').disabled = true;
-  log('bell enabled', 'ok');
+  log('bell armed', 'l-ok');
   ringBell();
 });
 $('testBell').addEventListener('click', () => {
@@ -580,18 +703,13 @@ $('testBell').addEventListener('click', () => {
   S.bellEnabled = was;
 });
 
-// ============ BOOT ============
+/* ============ BOOT ============ */
 connect();
-pollKlines();
-pollFunding();
-pollOI();
-pollFNG();
-
-setInterval(pollKlines, 30000);   // 30s
-setInterval(pollFunding, 30000);  // 30s
-setInterval(pollOI, 30000);       // 30s
-setInterval(pollFNG, 300000);     // 5min
-
+pollKlines(); pollFunding(); pollOI(); pollFNG();
+setInterval(pollKlines, 30000);
+setInterval(pollFunding, 30000);
+setInterval(pollOI, 30000);
+setInterval(pollFNG, 300000);
 render();
 </script>
 </body>
